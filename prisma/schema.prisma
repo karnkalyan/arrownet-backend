@@ -1,0 +1,254 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String           @id @default(uuid())
+  email        String           @unique
+  passwordHash String
+  role         Role             @default(CUSTOMER)
+  createdAt    DateTime         @default(now())
+  updatedAt    DateTime         @updatedAt
+  isDeleted    Boolean          @default(false)
+  profile      CustomerProfile?
+}
+
+enum Role {
+  SUPERADMIN
+  ADMIN
+  EDITOR_CRM
+  CUSTOMER
+}
+
+model CustomerProfile {
+  id         String    @id @default(uuid())
+  user       User      @relation(fields: [userId], references: [id])
+  userId     String    @unique
+  name       String
+  phone      String?
+  address    String?
+  status     String    @default("Offline") // Online, Offline
+  plan       Package?  @relation(fields: [planId], references: [id])
+  planId     Int?
+  joinDate   DateTime  @default(now())
+  expiryDate DateTime?
+  usage      Usage[]
+  invoices   Invoice[]
+  tickets    Ticket[]
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+  isDeleted  Boolean   @default(false)
+}
+
+model Package {
+  id          Int               @id @default(autoincrement())
+  name        String
+  speed       String
+  price       String
+  type        String // Home, SME, Corporate
+  popular     Boolean           @default(false)
+  uploadSpeed String
+  data        String            @default("Unlimited")
+  tv          Boolean           @default(false)
+  description String            @db.Text
+  features    Json // Store array of features
+  customers   CustomerProfile[]
+  createdAt   DateTime          @default(now())
+  updatedAt   DateTime          @updatedAt
+  isActive    Boolean           @default(true)
+  isDeleted   Boolean           @default(false)
+}
+
+model Usage {
+  id           Int             @id @default(autoincrement())
+  customer     CustomerProfile @relation(fields: [customerId], references: [id])
+  customerId   String
+  downloadedGB Float
+  uploadedGB   Float
+  totalGB      Float
+  limitGB      Float?
+  period       String // e.g., "Jan 2025" or "Q1 2024"
+  type         String // MONTHLY, QUARTERLY, ANNUAL
+  createdAt    DateTime        @default(now())
+  updatedAt    DateTime        @updatedAt
+  isDeleted    Boolean         @default(false)
+}
+
+model Invoice {
+  id         String          @id @default(uuid())
+  customer   CustomerProfile @relation(fields: [customerId], references: [id])
+  customerId String
+  date       DateTime
+  amount     String
+  status     String // Paid, Unpaid
+  planName   String // Store historical plan name
+  period     String
+  createdAt  DateTime        @default(now())
+  updatedAt  DateTime        @updatedAt
+  isDeleted  Boolean         @default(false)
+}
+
+model Ticket {
+  id         String          @id @default(uuid())
+  customer   CustomerProfile @relation(fields: [customerId], references: [id])
+  customerId String
+  subject    String
+  status     String // Open, In Progress, Resolved
+  priority   String // Low, Medium, High, Critical
+  messages   TicketMessage[]
+  createdAt  DateTime        @default(now())
+  updatedAt  DateTime        @updatedAt
+  isDeleted  Boolean         @default(false)
+}
+
+model TicketMessage {
+  id        Int      @id @default(autoincrement())
+  ticket    Ticket   @relation(fields: [ticketId], references: [id])
+  ticketId  String
+  sender    String // Customer, Support
+  text      String   @db.Text
+  time      String   @default("")
+  createdAt DateTime @default(now())
+  isDeleted Boolean  @default(false)
+}
+
+model CMSAnnouncement {
+  id        Int      @id @default(autoincrement())
+  text      String
+  active    Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  isDeleted Boolean  @default(false)
+}
+
+model CMSService {
+  id          Int      @id @default(autoincrement())
+  name        String
+  title       String
+  description String   @db.Text
+  icon        String
+  color       String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  isActive    Boolean  @default(true)
+  isDeleted   Boolean  @default(false)
+}
+
+model CMSCareer {
+  id          Int      @id @default(autoincrement())
+  title       String
+  department  String
+  type        String
+  location    String
+  status      String // Open, Closed
+  description String   @db.Text
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  isDeleted   Boolean  @default(false)
+}
+
+model BlogPost {
+  id        Int      @id @default(autoincrement())
+  title     String
+  slug      String   @unique
+  excerpt   String   @db.Text
+  content   String   @db.Text
+  author    String
+  category  String
+  date      String
+  readTime  String
+  featured  Boolean  @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  isActive  Boolean  @default(true)
+  isDeleted Boolean  @default(false)
+}
+
+model FAQ {
+  id        Int      @id @default(autoincrement())
+  question  String   @db.Text
+  answer    String   @db.Text
+  category  String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  isActive  Boolean  @default(true)
+  isDeleted Boolean  @default(false)
+}
+
+model Branch {
+  id        Int      @id @default(autoincrement())
+  name      String
+  address   String
+  phone     String
+  email     String
+  lat       Float
+  lon       Float
+  zone      String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  isActive  Boolean  @default(true)
+  isDeleted Boolean  @default(false)
+}
+
+model Testimonial {
+  id          Int      @id @default(autoincrement())
+  name        String
+  designation String
+  company     String
+  type        String // corporate, government
+  quote       String   @db.Text
+  rating      Int
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  isActive    Boolean  @default(true)
+  isDeleted   Boolean  @default(false)
+}
+
+model GlobalSettings {
+  id                  Int      @id @default(1)
+  siteName            String   @default("Arrownet")
+  logoUrl             String   @default("/logo.png")
+  adminLogoUrl        String   @default("/logo.png")
+  faviconUrl          String   @default("/favicon.ico")
+  primaryColor        String   @default("#E30613")
+  secondaryColor      String   @default("#2D0A6E")
+  accentColor         String   @default("#FFD700")
+  heroTitle           String   @default("The Engine Room of Your Network.")
+  heroSubtitle        String   @default("Full spectrum control over your digital infrastructure.")
+  heroPrimaryCTA      String   @default("Get Started")
+  heroSecondaryCTA    String   @default("View Plans")
+  aboutMission        String   @default("To provide seamless connectivity to every corner of Nepal.")
+  aboutMarketPosition String   @default("Leading ISP in Kathmandu Valley.")
+  contactPhone        String   @default("+977 1 5971333")
+  contactEmail        String   @default("info@arrownet.com.np")
+  contactAddress      String   @default("Kathmandu, Nepal")
+  tollFree            String   @default("16600112345")
+  whatsappNumber      String   @default("9800000000")
+  updatedAt           DateTime @updatedAt
+}
+
+model Lead {
+  id        Int        @id @default(autoincrement())
+  name      String
+  phone     String
+  email     String?
+  status    LeadStatus @default(PENDING)
+  isRead    Boolean    @default(false)
+  notes     String?    @db.Text
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+  isDeleted Boolean    @default(false)
+}
+
+enum LeadStatus {
+  PENDING
+  CALLED
+  ENQUIRED
+  CONVERTED
+  REJECTED
+}
