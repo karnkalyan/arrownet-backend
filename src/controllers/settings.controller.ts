@@ -24,7 +24,8 @@ export const getSettings = async (req: Request, res: Response) => {
           contactAddress: "Kathmandu, Nepal",
           tollFree: "16600112345",
           whatsappNumber: "9800000000",
-          adminLogoUrl: "/logo.png"
+          adminLogoUrl: "/logo.png",
+          taxRate: 13
         } 
       });
     }
@@ -75,6 +76,7 @@ export const updateSettings = async (req: Request, res: Response) => {
         tollFree: data.tollFree,
         whatsappNumber: data.whatsappNumber,
         adminLogoUrl: data.adminLogoUrl,
+        taxRate: data.taxRate !== undefined ? parseFloat(data.taxRate) : undefined,
       },
     });
     res.json(settings);

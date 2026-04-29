@@ -32,7 +32,7 @@ model CustomerProfile {
   name       String
   phone      String?
   address    String?
-  status     String    @default("Offline") // Online, Offline
+  status     String    @default("Offline")
   plan       Package?  @relation(fields: [planId], references: [id])
   planId     Int?
   joinDate   DateTime  @default(now())
@@ -46,22 +46,42 @@ model CustomerProfile {
 }
 
 model Package {
-  id          Int               @id @default(autoincrement())
-  name        String
-  speed       String
-  price       String
-  type        String // Home, SME, Corporate
-  popular     Boolean           @default(false)
-  uploadSpeed String
-  data        String            @default("Unlimited")
-  tv          Boolean           @default(false)
-  description String            @db.Text
-  features    Json // Store array of features
-  customers   CustomerProfile[]
-  createdAt   DateTime          @default(now())
-  updatedAt   DateTime          @updatedAt
-  isActive    Boolean           @default(true)
-  isDeleted   Boolean           @default(false)
+  id              Int              @id @default(autoincrement())
+  name            String
+  speed           String           
+  type            String           
+  description     String?          @db.Text
+  routerInfo      String?          
+  isPopular       Boolean          @default(false)
+  features        String?          @db.Text 
+  pricingTiers    PackagePricing[] 
+  benefits        PackageBenefit[]
+  isActive        Boolean          @default(true)
+  isDeleted       Boolean          @default(false)
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+
+  customerProfiles CustomerProfile[]
+}
+
+model PackagePricing {
+  id             Int      @id @default(autoincrement())
+  package        Package  @relation(fields: [packageId], references: [id], onDelete: Cascade)
+  packageId      Int
+  duration       Int      
+  durationUnit   String   
+  basePrice      Float
+  taxIncPrice    Float
+  isBestValue    Boolean  @default(false)
+}
+
+model PackageBenefit {
+  id          Int      @id @default(autoincrement())
+  package     Package  @relation(fields: [packageId], references: [id], onDelete: Cascade)
+  packageId   Int
+  title       String   
+  description String   @db.Text
+  icon        String?  
 }
 
 model Usage {
@@ -72,11 +92,11 @@ model Usage {
   uploadedGB   Float
   totalGB      Float
   limitGB      Float?
-  period       String // e.g., "Jan 2025" or "Q1 2024"
-  type         String // MONTHLY, QUARTERLY, ANNUAL
+  period       String 
+  type         String 
   createdAt    DateTime        @default(now())
   updatedAt    DateTime        @updatedAt
-  isDeleted    Boolean         @default(false)
+  isDeleted    Boolean          @default(false)
 }
 
 model Invoice {
@@ -85,8 +105,8 @@ model Invoice {
   customerId String
   date       DateTime
   amount     String
-  status     String // Paid, Unpaid
-  planName   String // Store historical plan name
+  status     String 
+  planName   String 
   period     String
   createdAt  DateTime        @default(now())
   updatedAt  DateTime        @updatedAt
@@ -98,8 +118,8 @@ model Ticket {
   customer   CustomerProfile @relation(fields: [customerId], references: [id])
   customerId String
   subject    String
-  status     String // Open, In Progress, Resolved
-  priority   String // Low, Medium, High, Critical
+  status     String 
+  priority   String 
   messages   TicketMessage[]
   createdAt  DateTime        @default(now())
   updatedAt  DateTime        @updatedAt
@@ -110,7 +130,7 @@ model TicketMessage {
   id        Int      @id @default(autoincrement())
   ticket    Ticket   @relation(fields: [ticketId], references: [id])
   ticketId  String
-  sender    String // Customer, Support
+  sender    String 
   text      String   @db.Text
   time      String   @default("")
   createdAt DateTime @default(now())
@@ -145,7 +165,7 @@ model CMSCareer {
   department  String
   type        String
   location    String
-  status      String // Open, Closed
+  status      String 
   description String   @db.Text
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
@@ -200,7 +220,7 @@ model Testimonial {
   name        String
   designation String
   company     String
-  type        String // corporate, government
+  type        String 
   quote       String   @db.Text
   rating      Int
   createdAt   DateTime @default(now())
@@ -229,6 +249,7 @@ model GlobalSettings {
   contactAddress      String   @default("Kathmandu, Nepal")
   tollFree            String   @default("16600112345")
   whatsappNumber      String   @default("9800000000")
+  taxRate             Float    @default(13)
   updatedAt           DateTime @updatedAt
 }
 
@@ -251,4 +272,27 @@ enum LeadStatus {
   ENQUIRED
   CONVERTED
   REJECTED
+}
+
+model SetupCharge {
+  id          Int      @id @default(autoincrement())
+  category    String   
+  itemName    String
+  price       String
+  note        String?
+  sortOrder   Int      @default(0)
+  isActive    Boolean  @default(true)
+  isDeleted   Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model TariffNote {
+  id        Int      @id @default(autoincrement())
+  text      String   @db.Text
+  sortOrder Int      @default(0)
+  isActive  Boolean  @default(true)
+  isDeleted Boolean  @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 }
