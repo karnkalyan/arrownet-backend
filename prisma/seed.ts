@@ -4,18 +4,19 @@ import bcrypt from 'bcrypt';
 const prisma = new PrismaClient();
 
 async function main() {
-  // 1. Clean existing data
+  // 1. Clean existing package/tariff data
   await prisma.packagePricing.deleteMany();
   await prisma.packageBenefit.deleteMany();
   await prisma.package.deleteMany();
   await prisma.setupCharge.deleteMany();
   await prisma.tariffNote.deleteMany();
-  await prisma.user.deleteMany();
 
-  // 2. Create Admin User
+  // 2. Ensure Admin User Exists (Upsert instead of Delete/Create)
   const hashedPassword = await bcrypt.hash('Admin@123', 10);
-  await prisma.user.create({
-    data: {
+  await prisma.user.upsert({
+    where: { email: 'admin@arrownet.com.np' },
+    update: {},
+    create: {
       email: 'admin@arrownet.com.np',
       passwordHash: hashedPassword,
       role: 'SUPERADMIN',
