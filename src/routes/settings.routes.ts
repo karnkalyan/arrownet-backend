@@ -28,7 +28,10 @@ router.get('/', settingsController.getSettings);
 router.put('/', authenticate, requireRole(['SUPERADMIN', 'ADMIN']), upload.fields([
   { name: 'logo', maxCount: 1 },
   { name: 'favicon', maxCount: 1 },
-  { name: 'adminLogo', maxCount: 1 }
+  { name: 'adminLogo', maxCount: 1 },
+  { name: 'heroImage', maxCount: 1 },
+  { name: 'homeCtaImage', maxCount: 1 },
+  { name: 'aboutPromoImage', maxCount: 1 }
 ]), settingsController.updateSettings);
 
 export default router;

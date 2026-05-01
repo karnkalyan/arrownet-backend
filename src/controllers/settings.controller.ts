@@ -25,7 +25,10 @@ export const getSettings = async (req: Request, res: Response) => {
           tollFree: "16600112345",
           whatsappNumber: "9800000000",
           adminLogoUrl: "/logo.png",
-          taxRate: 13
+          taxRate: 13,
+          heroImageUrl: "https://images.unsplash.com/photo-1558494949-ef010cbdcc31?auto=format&fit=crop&w=1200&q=80",
+          homeCtaImageUrl: "https://images.unsplash.com/photo-1614064641913-6b71a25d25ec?auto=format&fit=crop&w=1200&q=80",
+          aboutPromoImageUrl: "https://images.unsplash.com/photo-1544197150-b99a580bb7a8?auto=format&fit=crop&w=1200&q=80"
         } 
       });
     }
@@ -50,6 +53,15 @@ export const updateSettings = async (req: Request, res: Response) => {
       }
       if (files['adminLogo'] && files['adminLogo'][0]) {
         data.adminLogoUrl = `/uploads/${files['adminLogo'][0].filename}`;
+      }
+      if (files['heroImage'] && files['heroImage'][0]) {
+        data.heroImageUrl = `/uploads/${files['heroImage'][0].filename}`;
+      }
+      if (files['homeCtaImage'] && files['homeCtaImage'][0]) {
+        data.homeCtaImageUrl = `/uploads/${files['homeCtaImage'][0].filename}`;
+      }
+      if (files['aboutPromoImage'] && files['aboutPromoImage'][0]) {
+        data.aboutPromoImageUrl = `/uploads/${files['aboutPromoImage'][0].filename}`;
       }
     }
 
@@ -76,6 +88,9 @@ export const updateSettings = async (req: Request, res: Response) => {
         tollFree: data.tollFree,
         whatsappNumber: data.whatsappNumber,
         adminLogoUrl: data.adminLogoUrl,
+        heroImageUrl: data.heroImageUrl,
+        homeCtaImageUrl: data.homeCtaImageUrl,
+        aboutPromoImageUrl: data.aboutPromoImageUrl,
         taxRate: data.taxRate !== undefined ? parseFloat(data.taxRate) : undefined,
       },
     });

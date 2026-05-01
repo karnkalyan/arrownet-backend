@@ -124,7 +124,50 @@ async function main() {
     });
   }
 
-  console.log('Database seeded with high-fidelity FTTH and SOHO plans.');
+  // 7. Careers Data
+  await prisma.cMSCareer.deleteMany();
+  await prisma.cMSCareer.createMany({
+    data: [
+      { 
+        title: 'Network Infrastructure Engineer', 
+        department: 'Engineering', 
+        type: 'Full-time', 
+        location: 'HQ / Field', 
+        status: 'Active',
+        description: 'Design, implement, and troubleshoot ultra-high-density network infrastructure including carrier-grade fiber optic, wireless, and enterprise core routing solutions.', 
+        requirements: 'JNCIP / CCNP certification preferred\nAdvanced knowledge of BGP, OSPF, and MPLS\nExperience with GPON/EPON hardware\nProficiency in Unix-based network environments' 
+      },
+      { 
+        title: 'Technical Account Manager', 
+        department: 'Executive Support', 
+        type: 'Full-time', 
+        location: 'Kathmandu', 
+        status: 'Active',
+        description: 'Act as the primary technical contact for our enterprise and corporate clients, ensuring 99.99% service availability and architectural optimization.', 
+        requirements: 'Strong technical project management skills\nDeep understanding of enterprise network topologies\nBilingual (Nepali & English) excellence\nPrevious ISP or MSP experience required' 
+      },
+      { 
+        title: 'Frontend Systems Architect', 
+        department: 'IT / Operations', 
+        type: 'Full-time', 
+        location: 'Kathmandu', 
+        status: 'Active',
+        description: 'Lead the development of mission-critical dashboards, customer procurement portals, and internal diagnostic tools using React and modern animation frameworks.', 
+        requirements: 'Expertise in React, TypeScript, and Framer Motion\nDeep understanding of REST/GraphQL architectures\nExperience with large-scale CRM integration\nPortfolio demonstrating premium UI/UX execution' 
+      },
+      { 
+        title: 'Strategic Sales Lead', 
+        department: 'Sales', 
+        type: 'Full-time', 
+        location: 'Kathmandu Valley', 
+        status: 'Active',
+        description: 'Drive high-ticket enterprise acquisitions and develop strategic partnerships with multi-national corporations and government agencies.', 
+        requirements: '5+ years in B2B enterprise sales\nProven record of hitting high-growth targets\nExtensive knowledge of the Nepali tech landscape\nExpert level CRM and pipeline management' 
+      }
+    ]
+  });
+
+  console.log('Database seeded with high-fidelity FTTH, SOHO plans, and Careers data.');
 }
 
 main()

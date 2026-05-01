@@ -167,6 +167,7 @@ model CMSCareer {
   location    String
   status      String 
   description String   @db.Text
+  requirements String? @db.Text
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
   isDeleted   Boolean  @default(false)
@@ -250,6 +251,9 @@ model GlobalSettings {
   tollFree            String   @default("16600112345")
   whatsappNumber      String   @default("9800000000")
   taxRate             Float    @default(13)
+  heroImageUrl        String   @default("https://images.unsplash.com/photo-1558494949-ef010cbdcc31?auto=format&fit=crop&w=1200&q=80")
+  homeCtaImageUrl     String   @default("https://images.unsplash.com/photo-1614064641913-6b71a25d25ec?auto=format&fit=crop&w=1200&q=80")
+  aboutPromoImageUrl  String   @default("https://images.unsplash.com/photo-1544197150-b99a580bb7a8?auto=format&fit=crop&w=1200&q=80")
   updatedAt           DateTime @updatedAt
 }
 
@@ -295,4 +299,19 @@ model TariffNote {
   isDeleted Boolean  @default(false)
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+}
+
+model JobApplication {
+  id                Int      @id @default(autoincrement())
+  jobId             Int?
+  jobTitle          String
+  fullName          String
+  email             String
+  phone             String?
+  experienceSummary String   @db.Text
+  cvUrl             String
+  status            String   @default("NEW")
+  isDeleted         Boolean  @default(false)
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
 }
