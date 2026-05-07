@@ -88,10 +88,25 @@ export const getBranches = async () => {
   return await prisma.branch.findMany({ where: { isDeleted: false } });
 };
 export const createBranch = async (data: any) => {
-  return await prisma.branch.create({ data });
+  const { id, lat, lon, ...rest } = data;
+  return await prisma.branch.create({
+    data: {
+      ...rest,
+      lat: parseFloat(lat),
+      lon: parseFloat(lon)
+    }
+  });
 };
 export const updateBranch = async (id: number, data: any) => {
-  return await prisma.branch.update({ where: { id }, data });
+  const { lat, lon, ...rest } = data;
+  return await prisma.branch.update({
+    where: { id },
+    data: {
+      ...rest,
+      lat: lat !== undefined ? parseFloat(lat) : undefined,
+      lon: lon !== undefined ? parseFloat(lon) : undefined
+    }
+  });
 };
 export const deleteBranch = async (id: number) => {
   return await prisma.branch.update({ where: { id }, data: { isDeleted: true } });

@@ -4,14 +4,19 @@ import bcrypt from 'bcrypt';
 const prisma = new PrismaClient();
 
 async function main() {
-  // 1. Clean existing package/tariff data
+  // 1. Clean existing data
   await prisma.packagePricing.deleteMany();
   await prisma.packageBenefit.deleteMany();
   await prisma.package.deleteMany();
   await prisma.setupCharge.deleteMany();
   await prisma.tariffNote.deleteMany();
+  await prisma.testimonial.deleteMany();
+  await prisma.blogPost.deleteMany();
+  await prisma.branch.deleteMany();
+  await prisma.cMSAnnouncement.deleteMany();
+  await prisma.fAQ.deleteMany();
 
-  // 2. Ensure Admin User Exists (Upsert instead of Delete/Create)
+  // 2. Ensure Admin User Exists
   const hashedPassword = await bcrypt.hash('Admin@123', 10);
   await prisma.user.upsert({
     where: { email: 'admin@arrownet.com.np' },
@@ -49,13 +54,13 @@ async function main() {
     ]
   });
 
-  // 5. FTTH NEW Plans
+  // 5. FTTH Plans
   const ftthPlans = [
-    { speed: '111Mbps', basePrices: [1150, 3278, 11500], durations: [1, 3, 12] },
-    { speed: '155Mbps', basePrices: [1200, 3420, 12000], durations: [1, 3, 12] },
-    { speed: '211Mbps', basePrices: [1300, 3705, 13000], durations: [1, 3, 12] },
-    { speed: '255Mbps', basePrices: [1450, 4133, 14504], durations: [1, 3, 12] },
-    { speed: '311Mbps', basePrices: [1550, 4418, 15500], durations: [1, 3, 12] },
+    { speed: '111Mbps', basePrices: [1150, 3278, 11500], durations: [1, 3, 12], priority: 10 },
+    { speed: '155Mbps', basePrices: [1200, 3420, 12000], durations: [1, 3, 12], priority: 20 },
+    { speed: '211Mbps', basePrices: [1300, 3705, 13000], durations: [1, 3, 12], priority: 30 },
+    { speed: '255Mbps', basePrices: [1450, 4133, 14504], durations: [1, 3, 12], priority: 40 },
+    { speed: '311Mbps', basePrices: [1550, 4418, 15500], durations: [1, 3, 12], priority: 100 }, // High priority
   ];
 
   for (const plan of ftthPlans) {
@@ -64,6 +69,7 @@ async function main() {
         name: `Arrownet Home Ultra ${plan.speed}`,
         speed: plan.speed,
         type: 'FTTH',
+        priority: plan.priority,
         description: `Enjoy super-fast & reliable ${plan.speed} broadband Wifi. Perfect for high-definition streaming and gaming.`,
         features: 'Unlimited Data, Free Installation, 24/7 Support, Dual Band Router Support',
         routerInfo: 'Dual Band G6 Router',
@@ -87,12 +93,12 @@ async function main() {
     });
   }
 
-  // 6. SOHO Internet NEW Plans
+  // 6. SOHO Internet Plans
   const sohoPlans = [
-    { speed: '20Mbps', basePrices: [1748, 5243, 10442, 19226], durations: [1, 3, 6, 12] },
-    { speed: '77Mbps', basePrices: [2500, 7500, 14250, 27000], durations: [1, 3, 6, 12] },
-    { speed: '88Mbps', basePrices: [5000, 15000, 28500, 54000], durations: [1, 3, 6, 12] },
-    { speed: '99Mbps', basePrices: [7500, 22500, 42750, 81000], durations: [1, 3, 6, 12] },
+    { speed: '20Mbps', basePrices: [1748, 5243, 10442, 19226], durations: [1, 3, 6, 12], priority: 100 },
+    { speed: '77Mbps', basePrices: [2500, 7500, 14250, 27000], durations: [1, 3, 6, 12], priority: 35 },
+    { speed: '88Mbps', basePrices: [5000, 15000, 28500, 54000], durations: [1, 3, 6, 12], priority: 25 },
+    { speed: '99Mbps', basePrices: [7500, 22500, 42750, 81000], durations: [1, 3, 6, 12], priority: 15 },
   ];
 
   for (const plan of sohoPlans) {
@@ -101,6 +107,7 @@ async function main() {
         name: `Arrownet Pro SOHO ${plan.speed}`,
         speed: plan.speed,
         type: 'SOHO',
+        priority: plan.priority,
         description: 'Dedicated business-grade connectivity with SLA guarantees for small offices and home workers.',
         features: 'SLA Guarantee, Dedicated IP, Priority Traffic, Managed NOC',
         routerInfo: 'Enterprise Grade Router',
@@ -115,8 +122,8 @@ async function main() {
         },
         benefits: {
           create: [
-            { title: 'SLA Guarantee', description: '99.9% uptime guaranteed for your business critical operations.' },
-            { title: 'Dedicated IP', description: 'Static IP address for hosting, VPNs, and secure access.' },
+            { title: '99.99% Uptime SLA', description: 'Enterprise-grade uptime guaranteed with proactive monitoring.' },
+            { title: '< 2hrs Response', description: 'Guaranteed technical response and on-site support within 2 hours.' },
             { title: 'Priority Traffic', description: 'Your business data gets the fast lane on our network.' }
           ]
         }
@@ -124,8 +131,70 @@ async function main() {
     });
   }
 
-  // 7. Careers Data
-  await prisma.cMSCareer.deleteMany();
+  // 7. Testimonials
+  await prisma.testimonial.createMany({
+    data: [
+      { name: 'Rajesh Hamal', designation: 'CEO', company: 'Hamal Productions', type: 'corporate', quote: 'Arrownet provides the most stable fiber connection we have ever used in our production studio.', rating: 5 },
+      { name: 'Sita Ram Kattel', designation: 'Chairman', company: 'Dhurmus Suntali Foundation', type: 'corporate', quote: 'Their commitment to quality and service is unmatched in Nepal.', rating: 5 },
+      { name: 'Anil Keshary Shah', designation: 'Banking Expert', company: 'Nabil Bank', type: 'corporate', quote: 'Reliable connectivity is the backbone of digital banking. Arrownet delivers exactly that.', rating: 5 },
+    ]
+  });
+
+  // 8. Blog Posts
+  await prisma.blogPost.createMany({
+    data: [
+      { 
+        title: 'Future of Fiber Technology in Nepal', 
+        slug: 'future-of-fiber-technology', 
+        excerpt: 'Exploring how GPON 2.0 is changing the landscape of internet connectivity.', 
+        content: 'Long form content about fiber technology...', 
+        author: 'Admin', 
+        category: 'Technology', 
+        date: '2024-05-01', 
+        readTime: '5 min read',
+        featured: true
+      },
+      { 
+        title: 'Safe Internet for your Kids', 
+        slug: 'safe-internet-for-kids', 
+        excerpt: 'Practical tips to ensure your children are safe while browsing the web.', 
+        content: 'Long form content about online safety...', 
+        author: 'Support Team', 
+        category: 'Safety', 
+        date: '2024-04-15', 
+        readTime: '3 min read' 
+      },
+    ]
+  });
+
+  // 9. Branches
+  await prisma.branch.createMany({
+    data: [
+      { name: 'Head Office', address: 'Baneshwor, Kathmandu', phone: '01-5971333', email: 'info@arrownet.com.np', lat: 27.694646, lon: 85.33106, zone: 'Bagmati' },
+      { name: 'Patan Branch', address: 'Kumaripati, Lalitpur', phone: '01-5534123', email: 'patan@arrownet.com.np', lat: 27.668, lon: 85.32, zone: 'Bagmati' },
+      { name: 'Bhaktapur Branch', address: 'Suryabinayak, Bhaktapur', phone: '01-6612345', email: 'bhaktapur@arrownet.com.np', lat: 27.66, lon: 85.42, zone: 'Bagmati' },
+    ]
+  });
+
+  // 10. Announcements
+  await prisma.cMSAnnouncement.createMany({
+    data: [
+      { text: '🎉 New SOHO Plans with 99.99% Uptime SLA are now live!' },
+      { text: '🚀 Upgrade to 311Mbps Home Ultra for better streaming experience.' },
+      { text: '🛠️ Scheduled maintenance on May 10th from 2AM to 4AM.' },
+    ]
+  });
+
+  // 11. FAQs
+  await prisma.fAQ.createMany({
+    data: [
+      { question: 'How can I pay my bill online?', answer: 'You can pay using eSewa, Khalti, or Fonepay directly through our mobile app or website.', category: 'Billing' },
+      { question: 'What is Fair Usage Policy (FUP)?', answer: 'FUP is a standard practice to ensure fair bandwidth distribution among all users.', category: 'Technical' },
+      { question: 'Does Arrownet provide static IP?', answer: 'Yes, we provide static IP addresses for SOHO and Corporate plans.', category: 'Services' },
+    ]
+  });
+
+  // 12. Careers (Existing)
   await prisma.cMSCareer.createMany({
     data: [
       { 
@@ -134,40 +203,13 @@ async function main() {
         type: 'Full-time', 
         location: 'HQ / Field', 
         status: 'Active',
-        description: 'Design, implement, and troubleshoot ultra-high-density network infrastructure including carrier-grade fiber optic, wireless, and enterprise core routing solutions.', 
-        requirements: 'JNCIP / CCNP certification preferred\nAdvanced knowledge of BGP, OSPF, and MPLS\nExperience with GPON/EPON hardware\nProficiency in Unix-based network environments' 
+        description: 'Design, implement, and troubleshoot ultra-high-density network infrastructure.', 
+        requirements: 'CCNP certification, BGP knowledge' 
       },
-      { 
-        title: 'Technical Account Manager', 
-        department: 'Executive Support', 
-        type: 'Full-time', 
-        location: 'Kathmandu', 
-        status: 'Active',
-        description: 'Act as the primary technical contact for our enterprise and corporate clients, ensuring 99.99% service availability and architectural optimization.', 
-        requirements: 'Strong technical project management skills\nDeep understanding of enterprise network topologies\nBilingual (Nepali & English) excellence\nPrevious ISP or MSP experience required' 
-      },
-      { 
-        title: 'Frontend Systems Architect', 
-        department: 'IT / Operations', 
-        type: 'Full-time', 
-        location: 'Kathmandu', 
-        status: 'Active',
-        description: 'Lead the development of mission-critical dashboards, customer procurement portals, and internal diagnostic tools using React and modern animation frameworks.', 
-        requirements: 'Expertise in React, TypeScript, and Framer Motion\nDeep understanding of REST/GraphQL architectures\nExperience with large-scale CRM integration\nPortfolio demonstrating premium UI/UX execution' 
-      },
-      { 
-        title: 'Strategic Sales Lead', 
-        department: 'Sales', 
-        type: 'Full-time', 
-        location: 'Kathmandu Valley', 
-        status: 'Active',
-        description: 'Drive high-ticket enterprise acquisitions and develop strategic partnerships with multi-national corporations and government agencies.', 
-        requirements: '5+ years in B2B enterprise sales\nProven record of hitting high-growth targets\nExtensive knowledge of the Nepali tech landscape\nExpert level CRM and pipeline management' 
-      }
     ]
   });
 
-  console.log('Database seeded with high-fidelity FTTH, SOHO plans, and Careers data.');
+  console.log('Database seeded with Testimonials, Blogs, Branches, Announcements, FAQs, and Prioritized Plans.');
 }
 
 main()

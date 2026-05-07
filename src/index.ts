@@ -11,6 +11,7 @@ import settingsRoutes from './routes/settings.routes';
 import leadRoutes from './routes/lead.routes';
 import tariffRoutes from './routes/tariff.routes';
 import jobApplicationRoutes from './routes/job-application.routes';
+import contactRoutes from './routes/contact.routes';
 import path from 'path';
 
 dotenv.config();
@@ -37,6 +38,7 @@ app.use('/api/settings', settingsRoutes);
 app.use('/api/leads', leadRoutes);
 app.use('/api/tariffs', tariffRoutes);
 app.use('/api/job-applications', jobApplicationRoutes);
+app.use('/api/contact', contactRoutes);
 
 // Health check
 app.get('/api/health', (req, res) => {

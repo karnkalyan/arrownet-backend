@@ -17,13 +17,22 @@ export const getAllSetupChargesAdmin = async () => {
 };
 
 export const createSetupCharge = async (data: any) => {
-  return await prisma.setupCharge.create({ data });
+  const { id, ...rest } = data;
+  return await prisma.setupCharge.create({
+    data: {
+      ...rest,
+      sortOrder: rest.sortOrder ? Number(rest.sortOrder) : 0
+    }
+  });
 };
 
 export const updateSetupCharge = async (id: number, data: any) => {
   return await prisma.setupCharge.update({
     where: { id },
-    data
+    data: {
+      ...data,
+      sortOrder: data.sortOrder !== undefined ? Number(data.sortOrder) : undefined
+    }
   });
 };
 
@@ -51,13 +60,22 @@ export const getAllTariffNotesAdmin = async () => {
 };
 
 export const createTariffNote = async (data: any) => {
-  return await prisma.tariffNote.create({ data });
+  const { id, ...rest } = data;
+  return await prisma.tariffNote.create({
+    data: {
+      ...rest,
+      sortOrder: rest.sortOrder ? Number(rest.sortOrder) : 0
+    }
+  });
 };
 
 export const updateTariffNote = async (id: number, data: any) => {
   return await prisma.tariffNote.update({
     where: { id },
-    data
+    data: {
+      ...data,
+      sortOrder: data.sortOrder !== undefined ? Number(data.sortOrder) : undefined
+    }
   });
 };
 

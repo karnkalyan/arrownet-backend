@@ -10,7 +10,7 @@ export const getAllPackages = async (includeInactive = false) => {
       pricingTiers: true,
       benefits: true
     },
-    orderBy: { createdAt: 'desc' }
+    orderBy: [{ priority: 'desc' }, { createdAt: 'desc' }]
   });
 };
 
@@ -25,10 +25,11 @@ export const getPackageById = async (id: number) => {
 };
 
 export const createPackage = async (data: any) => {
-  const { pricingTiers, benefits, ...packageData } = data;
+  const { id, pricingTiers, benefits, priority, ...packageData } = data;
   return await prisma.package.create({
     data: {
       ...packageData,
+      priority: priority ? Number(priority) : 0,
       pricingTiers: {
         create: (pricingTiers || []).map((pt: any) => ({
           duration: Number(pt.duration),
@@ -54,7 +55,7 @@ export const createPackage = async (data: any) => {
 };
 
 export const updatePackage = async (id: number, data: any) => {
-  const { pricingTiers, benefits, ...packageData } = data;
+  const { pricingTiers, benefits, priority, ...packageData } = data;
 
   // Clear existing relations to replace with new ones (standard for dynamic lists)
   await prisma.packagePricing.deleteMany({ where: { packageId: id } });
@@ -64,6 +65,7 @@ export const updatePackage = async (id: number, data: any) => {
     where: { id },
     data: {
       ...packageData,
+      priority: priority !== undefined ? Number(priority) : undefined,
       pricingTiers: {
         create: (pricingTiers || []).map((pt: any) => ({
           duration: Number(pt.duration),
